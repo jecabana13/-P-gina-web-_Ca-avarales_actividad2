@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jesús Miguel Cabana Díaz | Portafolio geoespacial</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@v10.6.1/ol.css">
+<script src="https://cdn.jsdelivr.net/npm/ol@v10.6.1/dist/ol.js"></script>
+<style>
+
+:root{
+  --navy:#f0f6fb;--navy-2:#1d789f;--blue:#35b6d2;--cyan:#5bd1d8;
+  --ink:#e7eef5;--muted:#a8bac9;--bg:#080d13;--line:#263746;
+  --surface:#111a24;--soft:#172330;--shadow:0 16px 42px rgba(0,0,0,.28)
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 Inter,Segoe UI,Arial,sans-serif}
+.top{position:sticky;top:0;z-index:20;min-height:68px;padding:0 clamp(18px,5vw,76px);display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;color:#fff;background:rgba(5,10,16,.97);border-bottom:1px solid #263746;box-shadow:0 8px 24px rgba(0,0,0,.3);backdrop-filter:blur(12px)}
+.top strong{font-size:13px;letter-spacing:1.3px;font-weight:800}
+.top nav{display:flex;gap:6px;flex-wrap:wrap}
+.top a{color:#d4e1eb;text-decoration:none;padding:9px 12px;border-radius:8px;font-size:13px;font-weight:600;transition:.2s}
+.top a:hover,.top a:focus{background:#203546;color:#fff}
+.hero{position:relative;overflow:hidden;color:#fff;padding:clamp(58px,8vw,104px) clamp(22px,8vw,116px);background:radial-gradient(circle at 82% 18%,rgba(53,182,210,.2),transparent 30%),linear-gradient(120deg,#05090e 0%,#102638 58%,#07506c 100%)}
+.hero:after{content:"";position:absolute;width:380px;height:380px;border:1px solid rgba(255,255,255,.12);border-radius:50%;right:-110px;bottom:-250px;box-shadow:0 0 0 38px rgba(255,255,255,.035),0 0 0 78px rgba(255,255,255,.025)}
+.hero small{display:inline-block;color:#65d2df;letter-spacing:2.4px;font-weight:800;font-size:11px}
+.hero h1{position:relative;z-index:1;font-size:clamp(38px,6vw,66px);line-height:1.04;letter-spacing:-1.8px;margin:18px 0 16px;color:#fff}
+.hero p{position:relative;z-index:1;font-size:clamp(16px,2vw,19px);max-width:760px;color:#d1e0eb;margin:0}
+main{max-width:1240px;margin:42px auto;padding:0 clamp(15px,3vw,30px)}
+.section{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(22px,3.2vw,38px);margin-bottom:28px;box-shadow:var(--shadow)}
+.kicker{font-size:10px;letter-spacing:2px;color:#63c7dc;font-weight:800;text-transform:uppercase}
+.section h2{margin:5px 0 18px;color:#f1f6fa;font-size:clamp(23px,3vw,30px);line-height:1.2;letter-spacing:-.5px}
+.muted{color:var(--muted)}
+.profile{display:grid;grid-template-columns:210px minmax(0,1fr);gap:30px;align-items:start}
+.portrait{width:100%;max-width:210px;border-radius:16px;object-fit:cover;aspect-ratio:3/4;box-shadow:0 12px 28px rgba(0,0,0,.35);border:4px solid #263746}
+.role{color:#61c8df;font-weight:750;font-size:15px}
+.profile p{margin:12px 0;color:#c0ced9}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{background:#173747;color:#a8e6ee;border:1px solid #28566a;border-radius:999px;padding:6px 11px;font-size:11px;font-weight:750}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:20px}
+.mini,.job{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:17px}
+.mini h3{margin:0 0 10px;color:#eef5fa;font-size:15px}
+.mini ul{margin:0;padding-left:19px}.mini li{margin:6px 0;color:#bdcbd7}
+.jobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.job{background:#121e29;padding:15px}.job strong{display:block;color:#edf4f8;line-height:1.4}.job small{display:inline-block;color:#63c7dc;font-weight:800;margin:5px 0}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:20px 0 16px}
+.layer{background:var(--soft);border:1px solid var(--line);padding:15px;border-radius:12px}
+.layer label{font-weight:750;display:flex;gap:9px;align-items:center;color:#edf5fa}
+.layer input[type=checkbox]{accent-color:#35b6d2;width:16px;height:16px}
+.layer input[type=range]{width:100%;accent-color:#35b6d2;margin-top:12px;cursor:pointer}
+#map{height:500px;border:1px solid #344958;border-radius:14px;overflow:hidden;background:#e8eff4}
+#map .ol-viewport{border-radius:14px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;background:linear-gradient(180deg,#182633,#111a24);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(0,0,0,.25)}
+.card h3{margin:0;color:#f1f6fa;font-size:17px}.card p{font-size:13px;color:var(--muted);min-height:42px}
+.btn{display:inline-flex;align-items:center;justify-content:center;background:#087ca5;color:white;text-decoration:none;padding:10px 15px;border-radius:9px;font-weight:750;font-size:12px;transition:.2s}
+.btn:hover{background:#126181;transform:translateY(-1px)}
+#qgis iframe{display:block;width:100%;min-height:560px;border:1px solid #344958!important;border-radius:14px;background:#f7fafc}
+footer{background:#05090e;color:#b9c8d4;text-align:center;padding:30px 18px;font-size:13px;border-top:1px solid #263746}
+footer strong{font-size:15px;color:#fff}
+@media(max-width:760px){.top{padding:12px 18px}.top nav{width:100%;gap:2px}.top a{padding:7px 8px;font-size:12px}.profile{grid-template-columns:1fr}.portrait{max-width:145px}.grid,.jobs,.cards,.controls{grid-template-columns:1fr}.section{padding:21px}#map{height:390px}#qgis iframe{min-height:450px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+
+</style></head><body>
+<header class="top"><strong>JC · PORTAFOLIO GEOESPACIAL</strong><nav><a href="#cv">Perfil</a><a href="#wms">Visor WMS</a><a href="#kml">Descargas KML</a><a href="#qgis">QGIS Cloud</a></nav></header>
+<section class="hero"><small>INGENIERÍA GEOLÓGICA · GEOTECNIA · SIG</small><h1>Jesús Miguel<br>Cabana Díaz</h1><p>Portafolio profesional y geoespacial: experiencia, cartografía interactiva, servicios OGC y proyectos de información territorial.</p></section>
+<main>
+<section class="section" id="cv"><div class="kicker">01 · PERFIL PROFESIONAL</div><h2>Mi hoja de vida</h2>
+<div class="profile"><img class="portrait" src="data:image/webp;base64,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" alt="Fotografía de Jesús Miguel Cabana Díaz"><div>
+<h2 style="margin:0">Jesús Miguel Cabana Díaz</h2><div class="role">Ingeniero Geólogo · Especialista en Geotecnia Ambiental</div>
+<p>Ingeniero Geólogo, especialista en Geotecnia Ambiental y estudiante de Maestría en Teledetección y Sistemas de Información Geográfica. Cuento con experiencia en geología, geotecnia, gestión catastral, control de calidad de información predial y análisis espacial mediante herramientas SIG.</p>
+<p>He participado en proyectos de actualización catastral, estudios geológicos y geotécnicos, elaboración de cartografía temática, procesamiento de información espacial y gestión de datos territoriales. Me interesa aplicar tecnologías geoespaciales para resolver retos relacionados con el territorio y los recursos naturales.</p>
+<div class="chips"><span class="chip">Geología y geotecnia</span><span class="chip">Catastro multipropósito</span><span class="chip">Teledetección</span><span class="chip">SIG</span></div></div></div>
+<div class="grid">
+<div class="mini"><h3>Formación académica</h3><ul><li>Maestría en Teledetección y SIG — Universidad Andina Simón Bolívar (en curso).</li><li>Especialización en Geotecnia Ambiental — Universidad de Santander, 2021.</li><li>Ingeniería Geológica — Fundación Universitaria del Área Andina, 2017.</li></ul></div>
+<div class="mini"><h3>Software y herramientas</h3><ul><li>ArcGIS, QGIS, AutoCAD Civil 3D y Global Mapper.</li><li>Google Earth Engine y procesamiento de imágenes satelitales.</li><li>Res2DInv, IPI2Win, Slide, Geo5, RocLab, Surpac y Minex.</li></ul></div></div>
+<div class="mini" style="margin-top:14px"><h3>Experiencia profesional destacada</h3><div class="jobs">
+<div class="job"><strong>Control de campo — Consorcio Actualización Catastral 2025</strong><small>Enero – junio de 2026</small><br>Coordinación de equipos, seguimiento de metas y control de calidad predial.</div>
+<div class="job"><strong>Profesional SIG — IGAC, Dirección Territorial La Guajira</strong><small>Septiembre – diciembre de 2025</small><br>Digitalización, depuración cartográfica y validación de información catastral.</div>
+<div class="job"><strong>Control de calidad — Sociedad Acción del Cauca S.A.S.</strong><small>Enero – diciembre de 2025</small><br>Supervisión de información física y jurídica de predios.</div>
+<div class="job"><strong>Reconocedor predial integral — IGAC</strong><small>Julio – diciembre de 2024</small><br>Inspección, levantamiento y digitalización de información predial.</div>
+<div class="job"><strong>Ingeniero Geólogo — GEOTERMO J&amp;D S.A.S.</strong><small>Febrero de 2022 – diciembre de 2024</small><br>Levantamientos geológicos y geotécnicos, cartografía y supervisión técnica.</div>
+<div class="job"><strong>Docente catedrático</strong><small>Agosto de 2019 – diciembre de 2024</small><br>Docencia, evaluación académica y asesoría de proyectos.</div>
+<div class="job"><strong>Profesional de laboratorio — Fundación Universitaria del Área Andina</strong><small>Febrero de 2021 – agosto de 2023</small><br>Ensayos de suelos, rocas y concreto.</div></div></div>
+<div class="grid"><div class="mini"><h3>Cursos y diplomados</h3><ul><li>Introducción a las Ciencias de Datos (2025).</li><li>Geodatabase de la ANLA (2023).</li><li>Reconocedor Predial Urbano (2023).</li><li>Prospección Geofísica aplicada a Geotecnia e Hidrogeología (2023).</li><li>Licenciamiento Ambiental (2023).</li><li>Actualización en Geotecnia Aplicada (2022).</li><li>Project Management (2017).</li></ul></div>
+<div class="mini"><h3>Intereses e idiomas</h3><ul><li>Teledetección y análisis multitemporal.</li><li>Hidrogeología y exploración geofísica.</li><li>Gestión territorial y catastro multipropósito.</li><li>Español: nativo. Inglés: básico (A2).</li></ul></div></div>
+</section>
+<section class="section" id="wms"><div class="kicker">02 · SERVICIOS OGC</div><h2>Visor cartográfico WMS</h2><p class="muted">Capas de GeoServer con controles independientes de visibilidad y transparencia.</p>
+<div class="controls"><div class="layer"><label><input type="checkbox" id="v-p" checked>Puntos</label><input type="range" min="0" max="100" value="100" id="o-p"></div><div class="layer"><label><input type="checkbox" id="v-l" checked>Líneas</label><input type="range" min="0" max="100" value="100" id="o-l"></div><div class="layer"><label><input type="checkbox" id="v-a" checked>Polígonos</label><input type="range" min="0" max="100" value="55" id="o-a"></div></div>
+<div id="map"></div><p class="muted">Mapa base: Esri World Street Map · Servicios publicados en el espacio de trabajo <strong>cabana</strong>.</p></section>
+<section class="section" id="kml"><div class="kicker">03 · DATOS GEOGRÁFICOS</div><h2>Gestión de descargas KML</h2><p class="muted">Capas publicadas por el estudiante. Los botones solicitan los datos al servicio WFS en formato KML.</p>
+<div class="cards"><article class="card"><h3>Cabana · Puntos</h3><p>Nomenclatura domiciliaria.</p><a class="btn" id="k-p" target="_blank">Descargar KML</a></article><article class="card"><h3>Cabana · Líneas</h3><p>Nomenclatura vial.</p><a class="btn" id="k-l" target="_blank">Descargar KML</a></article><article class="card"><h3>Cabana · Polígonos</h3><p>Manzanas prediales.</p><a class="btn" id="k-a" target="_blank">Descargar KML</a></article></div>
+<p class="muted">Las descargas dependen de que WFS esté habilitado y GeoServer admita KML para cada capa.</p></section>
+<section class="section" id="qgis"><div class="kicker">04 · PROYECTO SIG EN LA NUBE</div><h2>Mapa publicado en QGIS Cloud</h2><p class="muted">Visualización web del proyecto cartográfico elaborado en QGIS, con las capas de direcciones, vías y manzanas sobre un mapa base.</p><iframe
+  src="https://qgiscloud.com/jecabana/ACTIVIDAD_2_QGIS_CLOUD/?t=ACTIVIDAD_2_QGIS_CLOUD&amp;l=DIRECIONES%2CVIAS%2CMANZANAS&amp;bl=osm&amp;e=-8110189%2C1203838%2C-8107763%2C1205000"
+  title="Mapa de Cañaverales publicado en QGIS Cloud"
+  width="100%"
+  height="560"
+  style="border:1px solid #dce6ef;border-radius:12px"
+  loading="lazy"
+  allowfullscreen>
+</iframe></section>
+</main><footer><strong>Jesús Miguel Cabana Díaz</strong><br>Portafolio profesional y geoespacial · Geología · Geotecnia · SIG<br>Proyecto académico de Arquitectura Web en Servicios</footer>
+<script>
+const OWS='https://geoserver.idesinde.com:8443/geoserver/ows';
+const names={p:'cabana:nomenclatura_domiciliaria',l:'cabana:Nomenclatura_vial',a:'cabana:manzanas_prediales'};
+// Mapa base Esri World Street Map: alternativa al servidor OSM que está devolviendo 403.
+const base=new ol.layer.Tile({
+  source:new ol.source.XYZ({
+    url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+    attributions:'Tiles © Esri',
+    crossOrigin:'anonymous'
+  })
+});
+function wms(n,op){return new ol.layer.Tile({source:new ol.source.TileWMS({url:OWS,params:{SERVICE:'WMS',VERSION:'1.1.1',REQUEST:'GetMap',LAYERS:n,STYLES:'',FORMAT:'image/png',TRANSPARENT:true},serverType:'geoserver'}),opacity:op});}
+const a=wms(names.a,.55),l=wms(names.l,1),p=wms(names.p,1);
+new ol.Map({target:'map',layers:[base,a,l,p],view:new ol.View({center:ol.proj.fromLonLat([-72.85,10.75]),zoom:13})});
+[['p',p],['l',l],['a',a]].forEach(([k,layer])=>{document.getElementById('v-'+k).onchange=e=>layer.setVisible(e.target.checked);document.getElementById('o-'+k).oninput=e=>layer.setOpacity(+e.target.value/100);});
+function kml(n){return OWS+'?'+new URLSearchParams({SERVICE:'WFS',VERSION:'1.0.0',REQUEST:'GetFeature',typeName:n,outputFormat:'KML'});}
+document.getElementById('k-p').href=kml(names.p);document.getElementById('k-l').href=kml(names.l);document.getElementById('k-a').href=kml(names.a);
+</script></body></html>
